@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>electronicnaija</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          ink:   '#0F172A',
+          indigo:'#1D4ED8',
+          indigo2:'#2563EB',
+          gold:  '#38BDF8',
+          gold2: '#0EA5E9',
+          green: '#10B981',
+          paper: '#FFFFFF',
+          line:  '#DBEAFE',
+          rust:  '#E11D48',
+          muted: '#64748B',
+        },
+        fontFamily: {
+          serif: ['Fraunces','serif'],
+          sans:  ['Inter','sans-serif'],
+          mono:  ['IBM Plex Mono','monospace'],
+        },
+        boxShadow: {
+          card: '0 1px 2px rgba(29,78,216,.06), 0 8px 24px -12px rgba(29,78,216,.18)',
+          lift: '0 20px 45px rgba(29,78,216,.25)',
+        }
+      }
+    }
+  }
+</script>
+<style>
+  html{-webkit-tap-highlight-color:transparent; scroll-behavior:smooth;}
+  body{
+    background:
+      radial-gradient(1100px 700px at 15% -10%, rgba(56,189,248,.35), transparent 60%),
+      radial-gradient(900px 600px at 110% 20%, rgba(37,99,235,.25), transparent 60%),
+      linear-gradient(180deg, #EFF6FF 0%, #F8FBFF 45%, #E0F2FE 100%);
+    background-attachment: fixed;
+    min-height:100vh;
+    transition: background .4s ease;
+  }
+  .hidden-imp{display:none !important;}
+  ::-webkit-scrollbar{width:0;height:0;}
+  .safe-bottom{padding-bottom:env(safe-area-inset-bottom);}
+  .safe-top{padding-top:env(safe-area-inset-top);}
+  input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+  input[type=number]{-moz-appearance:textfield;}
+  input,select,textarea{background:rgba(255,255,255,.85); transition:box-shadow .15s ease, border-color .15s ease;}
+  input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px rgba(56,189,248,.18);}
+  [data-lucide]{display:inline-block;vertical-align:middle;}
+
+  /* ===== Glassmorphism surfaces ===== */
+  .glass{
+    background: rgba(255,255,255,.55);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid rgba(255,255,255,.7);
+    box-shadow: 0 8px 30px -10px rgba(29,78,216,.18);
+  }
+  .glass-dark{
+    background: linear-gradient(135deg, rgba(37,99,235,.68), rgba(29,58,138,.62));
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid rgba(255,255,255,.22);
+    box-shadow: 0 8px 30px -8px rgba(29,78,216,.35);
+  }
+  .glass-strong{
+    background: rgba(255,255,255,.75);
+    backdrop-filter: blur(26px) saturate(160%);
+    -webkit-backdrop-filter: blur(26px) saturate(160%);
+    border: 1px solid rgba(255,255,255,.85);
+    box-shadow: 0 25px 50px -12px rgba(29,78,216,.35);
+  }
+
+  /* ===== Dark mode overrides (loaded after Tailwind's injected stylesheet; !important guarantees precedence) ===== */
+  .dark body{
+    background:
+      radial-gradient(1100px 700px at 15% -10%, rgba(56,189,248,.12), transparent 60%),
+      radial-gradient(900px 600px at 110% 20%, rgba(37,99,235,.16), transparent 60%),
+      linear-gradient(180deg, #0B1220 0%, #0A0F1A 45%, #0B1626 100%) !important;
+  }
+  .dark .glass{ background: rgba(15,23,42,.55) !important; border-color: rgba(148,163,184,.14) !important; }
+  .dark .glass-strong{ background: rgba(15,23,42,.78) !important; border-color: rgba(148,163,184,.18) !important; }
+  .dark .glass-dark{ background: linear-gradient(135deg, rgba(29,58,138,.75), rgba(10,15,26,.8)) !important; }
+  .dark .text-ink{ color:#E2E8F0 !important; }
+  .dark .text-muted{ color:#94A3B8 !important; }
+  .dark .border-line{ border-color:#1E293B !important; }
+  .dark input, .dark select, .dark textarea{ background: rgba(15,23,42,.65) !important; color:#E2E8F0 !important; border-color:#1E293B !important; }
+  .dark input::placeholder{ color:#64748B !important; }
+  .dark .skeleton{ background: linear-gradient(90deg, rgba(51,65,85,.35) 25%, rgba(71,85,105,.5) 37%, rgba(51,65,85,.35) 63%) !important; }
+
+  /* ===== Toasts ===== */
+  #toast-root{position:fixed; left:0; right:0; bottom:104px; z-index:70; display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:none;}
+  .toast{opacity:0; transform:translateY(16px) scale(.95); transition:all .32s cubic-bezier(.2,.9,.25,1); pointer-events:auto; max-width:320px;}
+  .toast-show{opacity:1; transform:translateY(0) scale(1);}
+  .toast-hide{opacity:0; transform:translateY(8px) scale(.96);}
+
+  /* ===== Ripple / haptic-style feedback ===== */
+  .rip{position:relative; overflow:hidden; transition:transform .12s ease;}
+  .rip:active{transform:scale(.96);}
+  .ripple-el{position:absolute; border-radius:50%; background:rgba(255,255,255,.65); mix-blend-mode:overlay; transform:scale(0); animation:rippleAnim .6s ease-out; pointer-events:none;}
+  @keyframes rippleAnim{ to{transform:scale(2.6); opacity:0;} }
+
+  /* ===== Page transitions ===== */
+  @keyframes fadeSlideIn{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+  .animate-fadeIn{ animation: fadeSlideIn .35s cubic-bezier(.2,.9,.25,1) both; }
+  @keyframes navPop{ from{opacity:0; transform:scale(.7);} to{opacity:1; transform:scale(1);} }
+  .animate-navPop{ animation: navPop .28s cubic-bezier(.3,1.4,.4,1) both; }
+
+  /* ===== Skeleton loading ===== */
+  .skeleton{ background: linear-gradient(90deg, rgba(148,163,184,.18) 25%, rgba(148,163,184,.38) 37%, rgba(148,163,184,.18) 63%); background-size:400% 100%; animation: skeletonShine 1.4s ease-in-out infinite; }
+  @keyframes skeletonShine{ 0%{background-position:100% 50%;} 100%{background-position:0 50%;} }
+
+  /* ===== Animated success checkmark ===== */
+  .draw-check-circle{ stroke:#10B981; stroke-width:3; fill:none; stroke-dasharray:151; stroke-dashoffset:151; animation:circleDraw .6s ease-out forwards; }
+  .draw-check-mark{ stroke:#10B981; stroke-width:4.5; fill:none; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:36; stroke-dashoffset:36; animation:checkDraw .35s .55s ease-out forwards; }
+  @keyframes circleDraw{ to{stroke-dashoffset:0;} }
+  @keyframes checkDraw{ to{stroke-dashoffset:0;} }
+
+  /* ===== Misc ===== */
+  .roi-track{ height:6px; border-radius:999px; background:rgba(148,163,184,.25); overflow:hidden; }
+  .roi-fill{ height:100%; border-radius:999px; transition:width .8s cubic-bezier(.2,.9,.25,1); }
+  .pin-box{ width:44px; height:52px; text-align:center; font-size:20px; }
+  .badge{ font-size:10px; font-weight:700; letter-spacing:.04em; padding:3px 8px; border-radius:999px; }
+</style>
+</head>
+<body class="font-sans text-ink antialiased">
+<div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+  <div class="absolute -top-24 -left-20 w-72 h-72 rounded-full bg-blue-400/30 blur-3xl"></div>
+  <div class="absolute top-1/3 -right-24 w-80 h-80 rounded-full bg-sky-300/30 blur-3xl"></div>
+  <div class="absolute bottom-0 left-1/4 w-96 h-96 rounded-full bg-blue-200/40 blur-3xl"></div>
+</div>
+<div id="toast-root"></div>
+<div id="root"></div>
+
+<script>
+// ===== CONFIG =====
+// Paste your deployed Apps Script /exec URL here after deploying code.gs
+const APP_URL = 'https://script.google.com/macros/s/AKfycbwFdibDjgMddERwIUU10p3Dpf2_lMFVszH_OjDV2JusLtMYgN7fyQ8_NIjxL4dtlTu_/exec';
+
+const DEFAULT_PLANS = [
+  { id:'p1', name:'Sprout',  icon:'🌱', tint:'#1E7145', percent:8,  days:30,  min:5000 },
+  { id:'p2', name:'Harvest', icon:'🌾', tint:'#C9A227', percent:15, days:90,  min:20000 },
+  { id:'p3', name:'Baobab',  icon:'🌳', tint:'#B4472A', percent:28, days:180, min:50000 },
+];
+
+let DB = { users: [], investments: [], deposits: [], withdrawals: [], referralBonuses: [], plans: [], settings: {} };
+let session = JSON.parse(localStorage.getItem('en_session') || 'null');
+let charts = { revenue:null, growth:null };
+let ui = {
+  mode:'login', tab:'home', err:'', busy:false, loading:true,
+  activePlan:null, balanceHidden: localStorage.getItem('en_balance_hidden')==='1',
+  depositStep:'amount', depositAmount:'',
+  withdrawStep:'amount', withdrawAmount:'', withdrawBank:{bankName:'',accountNumber:'',accountName:''}, withdrawPin:'',
+  adminSection:'overview', adminSearch:'', adminFilter:'all',
+  historySearch:'', historyFilter:'all',
+  newPlan:{name:'',icon:'💠',tint:'#1B1F3B',percent:10,days:30,min:5000},
+  pinPrompt:false, pinSetupStep:null, pinDraft:'',
+  theme: localStorage.getItem('en_theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
+};
+applyTheme();
+
+const $ = (sel) => document.querySelector(sel);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const naira = (n) => '₦' + Number(n||0).toLocaleString('en-NG', { maximumFractionDigits: 0 });
+function simpleHash(str){ let h=0; for(let i=0;i<str.length;i++){h=(h<<5)-h+str.charCodeAt(i); h|=0;} return String(h); }
+function uid(prefix){ return prefix + '-' + Date.now() + '-' + Math.random().toString(36).slice(2,7); }
+function genRefCode(name){
+  const base = (name||'').replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase() || 'ENJ';
+  return base + Math.random().toString(36).slice(2,6).toUpperCase();
+}
+
+function applyTheme(){
+  document.documentElement.classList.toggle('dark', ui.theme === 'dark');
+}
+function toggleTheme(){
+  ui.theme = ui.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('en_theme', ui.theme);
+  applyTheme();
+  render();
+}
+
+function showToast(msg, variant){
+  variant = variant || 'success';
+  const host = document.getElementById('toast-root');
+  if(!host) return;
+  const colors = { success:'bg-emerald-500', error:'bg-rose-500', info:'bg-blue-600' };
+  const iconName = variant==='error' ? 'alert-circle' : variant==='info' ? 'info' : 'check-circle-2';
+  const el = document.createElement('div');
+  el.className = `toast ${colors[variant]||colors.success} text-white text-sm font-medium px-4 py-3 rounded-2xl shadow-lift flex items-center gap-2`;
+  el.innerHTML = `<i data-lucide="${iconName}" style="width:16px;height:16px;flex:none"></i><span>${esc(msg)}</span>`;
+  host.appendChild(el);
+  refreshIcons();
+  requestAnimationFrame(() => el.classList.add('toast-show'));
+  setTimeout(() => {
+    el.classList.remove('toast-show'); el.classList.add('toast-hide');
+    setTimeout(() => el.remove(), 320);
+  }, 2400);
+}
+
+// ===== Ripple + haptic-style feedback (delegated, survives re-renders) =====
+document.addEventListener('pointerdown', (e) => {
+  const btn = e.target.closest('.rip');
+  if(!btn) return;
+  const rect = btn.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  const span = document.createElement('span');
+  span.className = 'ripple-el';
+  span.style.width = span.style.height = size + 'px';
+  span.style.left = (e.clientX - rect.left - size/2) + 'px';
+  span.style.top = (e.clientY - rect.top - size/2) + 'px';
+  btn.appendChild(span);
+  setTimeout(() => span.remove(), 620);
+  if(navigator.vibrate) { try{ navigator.vibrate(8); }catch(_){} }
+});
+
+async function loadData(){
+  const res = await fetch(APP_URL);
+  DB = await res.json();
+  seedDefaults();
+}
+async function persist(){
+  await fetch(APP_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // avoids CORS preflight on Apps Script
+    body: JSON.stringify(DB),
+  });
+}
+function seedDefaults(){
+  if(!Array.isArray(DB.users)) DB.users = [];
+  if(!Array.isArray(DB.investments)) DB.investments = [];
+  if(!Array.isArray(DB.deposits)) DB.deposits = [];
+  if(!Array.isArray(DB.withdrawals)) DB.withdrawals = [];
+  if(!Array.isArray(DB.referralBonuses)) DB.referralBonuses = [];
+  if(!Array.isArray(DB.plans) || DB.plans.length === 0) DB.plans = DEFAULT_PLANS.slice();
+  if(!DB.settings || typeof DB.settings !== 'object') DB.settings = {};
+  if(typeof DB.settings.referralPercent !== 'number') DB.settings.referralPercent = 5;
+  if(!DB.settings.bank) DB.settings.bank = { bankName:'Wema Bank', accountNumber:'0123456789', accountName:'Electronicnaija Ltd' };
+  DB.users.forEach(u => {
+    if(typeof u.balance !== 'number') u.balance = 0;
+    if(!u.referralCode) u.referralCode = genRefCode(u.name);
+  });
+}
+
+function findUser(email){ return DB.users.find(u => u.email === email); }
+function findUserByRef(code){ return DB.users.find(u => u.referralCode === code); }
+
+async function handleAuth(form){
+  ui.err = '';
+  const email = form.email.value.trim().toLowerCase();
+  const password = form.password.value;
+  const name = form.name ? form.name.value.trim() : '';
+  const refInput = form.ref ? form.ref.value.trim().toUpperCase() : '';
+  if(!email || !password){ ui.err = 'Enter an email and password.'; render(); return; }
+
+  if(ui.mode === 'signup'){
+    if(findUser(email)){ ui.err = 'An account already exists for that email.'; render(); return; }
+    let referredBy = null;
+    if(refInput){
+      const referrer = findUserByRef(refInput);
+      if(referrer) referredBy = referrer.email;
+    }
+    const user = {
+      email, name: name || email.split('@')[0],
+      passwordHash: simpleHash(password),
+      pwLength: password.length,
+      balance: 0,
+      isAdmin: DB.users.length === 0, // first user ever = admin
+      referralCode: genRefCode(name || email),
+      referredBy,
+      joined: new Date().toISOString(),
+    };
+    DB.users.push(user);
+    await persist();
+    session = { email: user.email, loginAt: new Date().toISOString() };
+  } else {
+    const user = findUser(email);
+    if(!user || user.passwordHash !== simpleHash(password)){
+      ui.err = 'No match found. Check your email and password.'; render(); return;
+    }
+    session = { email: user.email, loginAt: new Date().toISOString() };
+  }
+  localStorage.setItem('en_session', JSON.stringify(session));
+  ui.tab = 'home';
+  render();
+}
+
+async function handleInvest(planId, amountRaw){
+  const amount = Number(amountRaw);
+  const plan = DB.plans.find(p => p.id === planId);
+  const user = findUser(session.email);
+  if(!plan || !user) return;
+  if(!amount || amount < plan.min){ return; }
+  if(amount > user.balance){ ui.err = 'Insufficient balance. Deposit funds first.'; render(); return; }
+  user.balance -= amount;
+  DB.investments.push({
+    id: uid('inv'),
+    userId: session.email,
+    planId,
+    amount,
+    startDate: new Date().toISOString(),
+  });
+  await persist();
+  ui.activePlan = null;
+  render();
+  showToast(`Invested ${naira(amount)} in ${plan.name}`, 'success');
+}
+
+async function requestDeposit(){
+  const amount = Number(ui.depositAmount);
+  if(!amount || amount <= 0) return;
+  DB.deposits.push({
+    id: uid('dep'),
+    userId: session.email,
+    amount,
+    status: 'pending',
+    date: new Date().toISOString(),
+  });
+  await persist();
+  ui.depositStep = 'done';
+  render();
+}
+
+async function requestWithdrawal(){
+  const amount = Number(ui.withdrawAmount);
+  const user = findUser(session.email);
+  const bank = ui.withdrawBank;
+  if(!amount || amount <= 0) return;
+  if(amount > user.balance){ ui.err = 'That is more than your available balance.'; render(); return; }
+  if(!bank.bankName || !bank.accountNumber || !bank.accountName) return;
+  user.balance -= amount;
+  DB.withdrawals.push({
+    id: uid('wd'),
+    userId: session.email,
+    amount,
+    bank: { ...bank },
+    status: 'pending',
+    date: new Date().toISOString(),
+  });
+  await persist();
+  ui.withdrawStep = 'done';
+  render();
+}
+
+async function adminApproveDeposit(id){
+  const dep = DB.deposits.find(d => d.id === id);
+  if(!dep || dep.status !== 'pending') return;
+  const user = findUser(dep.userId);
+  dep.status = 'approved';
+  dep.decidedDate = new Date().toISOString();
+  if(user){
+    user.balance += dep.amount;
+    if(user.referredBy){
+      const referrer = findUser(user.referredBy);
+      const pct = DB.settings.referralPercent || 0;
+      if(referrer && pct > 0){
+        const bonus = Math.round(dep.amount * pct / 100);
+        referrer.balance += bonus;
+        DB.referralBonuses.push({
+          id: uid('ref'), referrerEmail: referrer.email, fromEmail: user.email,
+          amount: bonus, depositId: dep.id, date: new Date().toISOString(),
+        });
+      }
+    }
+  }
+  await persist();
+  render();
+  showToast('Deposit approved', 'success');
+}
+async function adminRejectDeposit(id){
+  const dep = DB.deposits.find(d => d.id === id);
+  if(!dep || dep.status !== 'pending') return;
+  dep.status = 'rejected';
+  dep.decidedDate = new Date().toISOString();
+  await persist();
+  render();
+  showToast('Deposit rejected', 'info');
+}
+async function adminApproveWithdrawal(id){
+  const wd = DB.withdrawals.find(w => w.id === id);
+  if(!wd || wd.status !== 'pending') return;
+  wd.status = 'approved';
+  wd.decidedDate = new Date().toISOString();
+  await persist();
+  render();
+  showToast('Withdrawal marked as paid', 'success');
+}
+async function adminRejectWithdrawal(id){
+  const wd = DB.withdrawals.find(w => w.id === id);
+  if(!wd || wd.status !== 'pending') return;
+  const user = findUser(wd.userId);
+  if(user) user.balance += wd.amount; // refund the reserved amount
+  wd.status = 'rejected';
+  wd.decidedDate = new Date().toISOString();
+  await persist();
+  render();
+  showToast('Withdrawal rejected & refunded', 'info');
+}
+async function adminCreatePlan(){
+  const p = ui.newPlan;
+  if(!p.name || !p.percent || !p.days || !p.min) return;
+  DB.plans.push({
+    id: uid('plan'), name: p.name, icon: p.icon || '💠', tint: p.tint || '#1B1F3B',
+    percent: Number(p.percent), days: Number(p.days), min: Number(p.min),
+  });
+  ui.newPlan = {name:'',icon:'💠',tint:'#1B1F3B',percent:10,days:30,min:5000};
+  await persist();
+  render();
+  showToast('Plan is now live', 'success');
+}
+async function adminDeletePlan(id){
+  DB.plans = DB.plans.filter(p => p.id !== id);
+  await persist();
+  render();
+  showToast('Plan removed', 'info');
+}
+async function adminSaveSettings(pct, bankName, accountNumber, accountName){
+  DB.settings.referralPercent = Number(pct) || 0;
+  DB.settings.bank = { bankName, accountNumber, accountName };
+  await persist();
+  render();
+  showToast('Settings saved', 'success');
+}
+async function saveUserPin(hash){
+  const user = findUser(session.email);
+  user.pinHash = hash;
+  await persist();
+  render();
+  showToast(hash ? 'Transaction PIN set' : 'PIN removed', 'success');
+}
+
+function logout(){
+  session = null;
+  localStorage.removeItem('en_session');
+  ui.tab = 'home';
+  render();
+}
+
+// ===== ICONS (Lucide) =====
+function lucideIcon(name, cls, size){
+  return `<i data-lucide="${name}" class="${cls||''}" style="width:${size||20}px;height:${size||20}px;flex:none"></i>`;
+}
+const ICONS = {
+  home: (a) => lucideIcon('home', a ? 'text-white' : 'text-white/45', 21),
+  plans: (a) => lucideIcon('layout-grid', a ? 'text-white' : 'text-white/45', 21),
+  deposit: (a) => lucideIcon('arrow-down-circle', a ? 'text-white' : 'text-white/45', 21),
+  withdraw: (a) => lucideIcon('arrow-up-circle', a ? 'text-white' : 'text-white/45', 21),
+  account: (a) => lucideIcon('circle-user-round', a ? 'text-white' : 'text-white/45', 21),
+  chevronLeft: lucideIcon('chevron-left', '', 20),
+  copy: lucideIcon('copy', '', 14),
+  shield: lucideIcon('shield-check', '', 18),
+  logout: lucideIcon('log-out', '', 16),
+  eyeOpen: lucideIcon('eye', 'text-white/80', 18),
+  eyeOff: lucideIcon('eye-off', 'text-white/80', 18),
+};
+function refreshIcons(){ if(window.lucide) lucide.createIcons(); }
+function animatedCheck(size){
+  size = size || 72;
+  return `
+  <svg viewBox="0 0 52 52" width="${size}" height="${size}">
+    <circle class="draw-check-circle" cx="26" cy="26" r="24"/>
+    <path class="draw-check-mark" d="M14 27l7 7 17-17"/>
+  </svg>`;
+}
+function badge(status){
+  const map = {
+    pending: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
+    approved: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
+    rejected: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300',
+  };
+  return `<span class="badge capitalize ${map[status]||map.pending}">${status}</span>`;
+}
+function greeting(){
+  const h = new Date().getHours();
+  if(h < 5) return 'Still up';
+  if(h < 12) return 'Good morning';
+  if(h < 17) return 'Good afternoon';
+  if(h < 21) return 'Good evening';
+  return 'Good night';
+}
+function todayLabel(){
+  return new Date().toLocaleDateString('en-NG', { weekday:'long', day:'numeric', month:'long' });
+}
+
+// ===== Animated count-up for the balance figure =====
+function animateCount(el, to){
+  if(!el) return;
+  if(ui.balanceHidden){ el.textContent = '••••••'; return; }
+  const from = Number(el.dataset.val || 0);
+  const dur = 700;
+  const start = performance.now();
+  function step(t){
+    const p = Math.min(1, (t - start) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    const val = Math.round(from + (to - from) * eased);
+    el.textContent = naira(val);
+    if(p < 1) requestAnimationFrame(step); else el.dataset.val = to;
+  }
+  requestAnimationFrame(step);
+}
+
+function skeletonScreen(){
+  const box = (cls) => `<div class="skeleton ${cls} rounded-xl"></div>`;
+  return `
+  <div class="min-h-screen px-4 pt-8 pb-28 max-w-md mx-auto">
+    <div class="flex items-center justify-between mb-6">
+      ${box('h-7 w-44')}
+      ${box('h-10 w-10 rounded-full')}
+    </div>
+    ${box('h-44 w-full mb-5')}
+    <div class="grid grid-cols-4 gap-2 mb-7">
+      ${Array(4).fill(0).map(()=>box('h-16')).join('')}
+    </div>
+    ${box('h-5 w-36 mb-3')}
+    <div class="grid grid-cols-1 gap-3">
+      ${box('h-28')}
+      ${box('h-28')}
+    </div>
+  </div>`;
+}
+
+function render(){
+  const root = $('#root');
+  if(ui.loading){
+    root.innerHTML = skeletonScreen();
+    return;
+  }
+  root.innerHTML = session ? renderApp() : renderAuth();
+  refreshIcons();
+  bindEvents();
+  const user = session ? findUser(session.email) : null;
+  if(user && ui.tab === 'home'){
+    animateCount(document.getElementById('balance-amt'), user.balance);
+  }
+}
+
+function renderAuth(){
+  return `
+  <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-700 via-blue-600 to-sky-400 px-4 safe-top safe-bottom animate-fadeIn">
+    <div class="w-full max-w-[380px]">
+      <div class="text-center mb-8">
+        <div class="font-serif text-[30px] font-semibold text-paper tracking-tight">electronic<span class="text-gold">naija</span></div>
+        <p class="text-[#DCE9FF] text-[13px] mt-2">A premium ledger for your money to grow in.</p>
+      </div>
+      <div class="glass-strong rounded-3xl p-6">
+        <div class="flex border border-line rounded-full overflow-hidden mb-5 text-sm">
+          <button data-mode="login" class="rip flex-1 py-2.5 font-semibold ${ui.mode==='login' ? 'bg-indigo text-paper' : 'bg-transparent text-ink'}">Log in</button>
+          <button data-mode="signup" class="rip flex-1 py-2.5 font-semibold ${ui.mode==='signup' ? 'bg-indigo text-paper' : 'bg-transparent text-ink'}">Sign up</button>
+        </div>
+        <form id="auth-form" class="space-y-2.5">
+          ${ui.mode==='signup' ? `<input name="name" placeholder="Full name" class="w-full px-3.5 py-3 border border-line rounded-xl text-sm outline-none">` : ''}
+          <input name="email" type="email" placeholder="Email" class="w-full px-3.5 py-3 border border-line rounded-xl text-sm outline-none">
+          <input name="password" type="password" placeholder="Password" class="w-full px-3.5 py-3 border border-line rounded-xl text-sm outline-none">
+          ${ui.mode==='signup' ? `<input name="ref" placeholder="Referral code (optional)" class="w-full px-3.5 py-3 border border-line rounded-xl text-sm outline-none uppercase">` : ''}
+          ${ui.err ? `<div class="text-rust text-xs !mt-1.5">${esc(ui.err)}</div>` : ''}
+          <button type="submit" class="rip w-full py-3.5 rounded-xl font-bold text-sm bg-gold text-indigo !mt-4 shadow-card">${ui.mode==='login' ? 'Log in' : 'Create account'}</button>
+        </form>
+      </div>
+      <p class="text-center text-[#DCE9FF]/80 text-xs mt-4">First person to sign up becomes admin.</p>
+    </div>
+  </div>`;
+}
+
+function renderApp(){
+  const user = findUser(session.email);
+  if(!user){ logout(); return renderAuth(); }
+  let body;
+  switch(ui.tab){
+    case 'plans': body = renderPlans(user); break;
+    case 'deposit': body = renderDeposit(user); break;
+    case 'withdraw': body = renderWithdraw(user); break;
+    case 'history': body = renderHistory(user); break;
+    case 'account': body = renderAccount(user); break;
+    case 'admin': body = user.isAdmin ? renderAdmin() : renderHome(user); break;
+    default: body = renderHome(user);
+  }
+  return `
+  <div class="min-h-screen pb-32">
+    <header class="sticky top-0 z-10 glass-dark text-paper safe-top">
+      <div class="max-w-md mx-auto flex items-center justify-between px-5 py-3.5">
+        <div class="font-serif font-semibold tracking-tight">electronic<span class="text-gold">naija</span></div>
+        <div class="flex items-center gap-3">
+          <button data-action="toggle-theme" class="rip w-8 h-8 rounded-full flex items-center justify-center bg-white/10">
+            ${lucideIcon(ui.theme==='dark' ? 'sun' : 'moon', 'text-white/80', 16)}
+          </button>
+          <div class="text-xs text-[#DCE9FF] font-mono">${esc(user.name.split(' ')[0])}</div>
+        </div>
+      </div>
+    </header>
+    <main class="max-w-md mx-auto px-4 pt-5 animate-fadeIn">${body}</main>
+  </div>
+  ${renderBottomNav()}
+  ${ui.activePlan ? renderInvestModal() : ''}`;
+}
+
+function renderBottomNav(){
+  const tabs = [['home','home','Home'],['plans','plans','Plans'],['deposit','deposit','Deposit'],['withdraw','withdraw','Withdraw'],['account','account','Account']];
+  const item = (tab, icon, label) => `
+    <button data-tab="${tab}" class="rip relative flex flex-col items-center justify-center gap-0.5 flex-1 py-2 rounded-2xl ${ui.tab===tab ? 'animate-navPop bg-white/15' : ''}">
+      ${ICONS[icon](ui.tab===tab)}
+      <span class="text-[10px] font-semibold ${ui.tab===tab ? 'text-white' : 'text-white/45'}">${label}</span>
+    </button>`;
+  return `
+  <nav class="fixed bottom-3 inset-x-3 z-20 safe-bottom">
+    <div class="glass-dark max-w-md mx-auto rounded-[28px] flex items-stretch gap-1 px-2 py-1.5">
+      ${tabs.map(t => item(...t)).join('')}
+    </div>
+  </nav>`;
+}
+
+function renderHome(user){
+  const mine = DB.investments.filter(i => i.userId === user.email);
+  const totalInvested = mine.reduce((s,i) => s + i.amount, 0);
+  const projectedProfit = mine.reduce((s,i) => {
+    const plan = DB.plans.find(p=>p.id===i.planId);
+    return s + (plan ? Math.round(i.amount * plan.percent/100) : 0);
+  }, 0);
+  const avgRoi = totalInvested > 0 ? (projectedProfit/totalInvested*100) : 0;
+  const now = new Date();
+  const depositedThisMonth = DB.deposits.filter(d => d.userId===user.email && d.status==='approved' &&
+    new Date(d.date).getMonth()===now.getMonth() && new Date(d.date).getFullYear()===now.getFullYear())
+    .reduce((s,d)=>s+d.amount,0);
+  const pendingDep = DB.deposits.filter(d => d.userId===user.email && d.status==='pending').length;
+  const pendingWd = DB.withdrawals.filter(w => w.userId===user.email && w.status==='pending').length;
+  const recent = [
+    ...DB.investments.filter(i=>i.userId===user.email).map(i=>({type:'Invested', sub: (DB.plans.find(p=>p.id===i.planId)||{}).name || 'Plan', amount:-i.amount, date:i.startDate})),
+    ...DB.deposits.filter(d=>d.userId===user.email).map(d=>({type:'Deposit', sub: d.status, amount: d.status==='approved'?d.amount:0, date:d.date})),
+    ...DB.withdrawals.filter(w=>w.userId===user.email).map(w=>({type:'Withdrawal', sub: w.status, amount:-w.amount, date:w.date})),
+  ].sort((a,b)=> new Date(b.date)-new Date(a.date)).slice(0,6);
+
+  const quick = [
+    ['deposit','arrow-down-circle','Deposit'],
+    ['withdraw','arrow-up-circle','Withdraw'],
+    ['plans','trending-up','Invest'],
+    ['history','history','History'],
+  ];
+
+  return `
+  <div class="mb-5">
+    <div class="text-xs text-muted font-medium">${todayLabel()}</div>
+    <h1 class="font-serif text-2xl font-semibold tracking-tight mt-0.5">${greeting()}, ${esc(user.name.split(' ')[0])} 👋</h1>
+  </div>
+
+  <div class="relative mb-6">
+    <div class="absolute -inset-3 bg-gradient-to-br from-blue-500/40 to-sky-300/40 blur-2xl rounded-[32px] -z-10"></div>
+    <div class="glass-dark text-paper rounded-[28px] p-6 relative overflow-hidden">
+      <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/10"></div>
+      <div class="flex items-center justify-between relative">
+        <div class="text-xs text-[#DCE9FF] font-medium">Available balance</div>
+        <button data-action="toggle-balance" class="rip w-8 h-8 rounded-full flex items-center justify-center bg-white/10">
+          ${ui.balanceHidden ? ICONS.eyeOff : ICONS.eyeOpen}
+        </button>
+      </div>
+      <div id="balance-amt" data-val="0" class="font-mono text-[34px] font-semibold mt-1 relative">${ui.balanceHidden ? '••••••' : '₦0'}</div>
+      <div class="flex items-center gap-2 mt-3 relative">
+        <span class="badge bg-emerald-400/20 text-emerald-200">+${avgRoi.toFixed(1)}% avg ROI</span>
+        <span class="text-xs text-[#9FB4E8]">${naira(totalInvested)} invested</span>
+      </div>
+      <div class="grid grid-cols-2 gap-3 mt-4 relative">
+        <div class="bg-white/8 border border-white/15 rounded-xl px-3 py-2">
+          <div class="text-[10px] text-[#9FB4E8]">Deposited this month</div>
+          <div class="font-mono text-sm mt-0.5">${naira(depositedThisMonth)}</div>
+        </div>
+        <div class="bg-white/8 border border-white/15 rounded-xl px-3 py-2">
+          <div class="text-[10px] text-[#9FB4E8]">Projected earnings</div>
+          <div class="font-mono text-sm mt-0.5 text-emerald-300">+${naira(projectedProfit)}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-4 gap-2.5 mb-7">
+    ${quick.map(([tab,icon,label]) => `
+    <button data-tab="${tab}" class="rip glass rounded-2xl py-3.5 flex flex-col items-center gap-1.5 active:scale-95 transition-transform">
+      ${lucideIcon(icon,'text-indigo',20)}
+      <span class="text-[11px] font-semibold text-ink">${label}</span>
+    </button>`).join('')}
+  </div>
+
+  ${(pendingDep||pendingWd) ? `
+  <div class="glass border-gold/40 text-[13px] rounded-xl px-4 py-3 mb-6 flex items-center gap-2">
+    ${lucideIcon('clock', 'text-gold2', 16)}
+    <span>${pendingDep?`${pendingDep} deposit${pendingDep!==1?'s':''} pending`:''}${pendingDep&&pendingWd?' · ':''}${pendingWd?`${pendingWd} withdrawal${pendingWd!==1?'s':''} pending`:''} review.</span>
+  </div>` : ''}
+
+  <div class="flex items-center justify-between mb-3">
+    <h2 class="font-serif text-lg font-semibold">Featured plans</h2>
+    <button data-tab="plans" class="rip text-xs text-indigo font-semibold">See all →</button>
+  </div>
+  <div class="grid grid-cols-1 gap-3 mb-7">
+    ${DB.plans.slice(0,2).map((p,i) => planCard(p, i)).join('')}
+  </div>
+
+  <div class="flex items-center justify-between mb-3">
+    <h2 class="font-serif text-lg font-semibold">Recent activity</h2>
+    <button data-tab="history" class="rip text-xs text-indigo font-semibold">View all →</button>
+  </div>
+  <div class="glass rounded-2xl overflow-hidden">
+    ${recent.length===0 ? emptyRow('No activity yet. Make a deposit to get started.') :
+      recent.map(r => `
+      <div class="flex justify-between items-center px-4 py-3.5 border-t border-dashed border-line first:border-t-0">
+        <div>
+          <div class="text-sm font-semibold">${r.type}</div>
+          <div class="text-[11px] text-muted mt-0.5">${new Date(r.date).toLocaleDateString()} ${r.sub ? `· ${esc(r.sub)}` : ''}</div>
+        </div>
+        <div class="font-mono text-sm ${r.amount<0?'text-rust':r.amount>0?'text-green':'text-muted'}">${r.amount===0?'—':(r.amount>0?'+':'')+naira(r.amount)}</div>
+      </div>`).join('')}
+  </div>`;
+}
+
+function planCard(p, idx){
+  const best = DB.plans.reduce((m,q)=> q.percent>m.percent?q:m, DB.plans[0]);
+  const isBest = best && best.id === p.id;
+  const isPopular = !isBest && idx === 0;
+  const roiPct = Math.min(100, Math.round((p.percent / 40) * 100));
+  return `
+  <div class="rip glass rounded-3xl p-5 flex flex-col gap-3 transition-transform active:scale-[0.98] hover:-translate-y-0.5">
+    <div class="flex justify-between items-start">
+      <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl" style="background:${p.tint}22;">${p.icon}</div>
+      <div class="text-right">
+        <div class="font-mono text-2xl font-semibold" style="color:${p.tint};">${p.percent}%</div>
+        <div class="text-[10px] text-muted -mt-0.5">return</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 flex-wrap">
+      ${isBest ? `<span class="badge bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">★ BEST VALUE</span>` : ''}
+      ${isPopular ? `<span class="badge bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">🔥 POPULAR</span>` : ''}
+    </div>
+    <div>
+      <div class="font-serif text-lg font-semibold">${esc(p.name)}</div>
+      <div class="text-xs text-muted mt-0.5">${p.days}-day term · min ${naira(p.min)}</div>
+    </div>
+    <div>
+      <div class="roi-track"><div class="roi-fill" style="width:${roiPct}%; background:${p.tint};"></div></div>
+      <div class="text-[10px] text-muted mt-1">Relative ROI strength</div>
+    </div>
+    <button data-action="open-invest" data-plan="${p.id}" class="rip border border-indigo text-indigo text-sm font-semibold rounded-xl py-2.5 mt-1">Invest now</button>
+  </div>`;
+}
+
+function emptyRow(text){
+  return `<div class="px-6 py-8 text-center text-muted text-sm">${text}</div>`;
+}
+
+function renderPlans(user){
+  return `
+  <h1 class="font-serif text-2xl font-semibold tracking-tight mb-1">Investment plans</h1>
+  <p class="text-sm text-muted mb-6 leading-relaxed">Pick a plan and lock in a fixed return over a fixed term.</p>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    ${DB.plans.map((p,i) => planCard(p,i)).join('')}
+  </div>`;
+}
+
+function renderInvestModal(){
+  const plan = DB.plans.find(p => p.id === ui.activePlan);
+  if(!plan) { ui.activePlan = null; return ''; }
+  return `
+  <div data-action="overlay" class="fixed inset-0 bg-black/50 flex items-center justify-center px-4 z-30 animate-fadeIn">
+    <div data-stop class="w-full max-w-[380px] glass-strong rounded-3xl p-6">
+      <div class="flex justify-between items-center mb-4">
+        <div class="font-serif text-xl font-semibold">Invest in ${esc(plan.name)}</div>
+        <button data-action="close-modal" class="rip w-8 h-8 rounded-full flex items-center justify-center bg-black/5 text-lg leading-none">✕</button>
+      </div>
+      <label class="text-xs text-muted font-medium">Amount (min ${naira(plan.min)})</label>
+      <input id="invest-amount" type="number" value="${plan.min}" min="${plan.min}" class="w-full font-mono px-3.5 py-3 border border-line rounded-xl text-sm outline-none mt-1 mb-3">
+      <div class="flex justify-between glass border-dashed rounded-xl px-3.5 py-3 text-sm mb-2">
+        <span class="text-muted">Payout after ${plan.days} days</span>
+        <span id="payout-amt" class="font-mono text-green font-semibold">${naira(Math.round(plan.min*(1+plan.percent/100)))}</span>
+      </div>
+      ${ui.err ? `<div class="text-rust text-xs mb-2">${esc(ui.err)}</div>` : ''}
+      <button data-action="confirm-invest" data-plan="${plan.id}" class="rip w-full bg-indigo text-paper font-bold text-sm rounded-xl py-3.5">Confirm investment</button>
+    </div>
+  </div>`;
+}
+
+function stepper(current, labels){
+  return `
+  <div class="flex items-center mb-6">
+    ${labels.map((l,i) => `
+      <div class="flex items-center ${i<labels.length-1?'flex-1':''}">
+        <div class="flex flex-col items-center gap-1.5">
+          <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${i<current?'bg-green text-white':i===current?'bg-indigo text-white':'bg-white/60 border border-line text-muted'}">
+            ${i<current ? lucideIcon('check','',14) : i+1}
+          </div>
+          <span class="text-[10px] font-medium ${i<=current?'text-ink':'text-muted'}">${l}</span>
+        </div>
+        ${i<labels.length-1?`<div class="flex-1 h-0.5 mx-2 mb-4 ${i<current?'bg-green':'bg-line'}"></div>`:''}
+      </div>`).join('')}
+  </div>`;
+}
+
+function renderDeposit(user){
+  if(ui.depositStep === 'details'){
+    const b = DB.settings.bank;
+    const qrData = encodeURIComponent(`${b.bankName} | ${b.accountNumber} | ${b.accountName} | NGN ${ui.depositAmount}`);
+    return `
+    <button data-action="deposit-back" class="rip flex items-center gap-1 text-sm text-muted mb-4 font-medium">${ICONS.chevronLeft} Back</button>
+    ${stepper(1, ['Amount','Transfer','Done'])}
+    <h1 class="font-serif text-2xl font-semibold tracking-tight mb-1">Transfer to this account</h1>
+    <p class="text-sm text-muted mb-5 leading-relaxed">Send exactly <span class="font-mono text-ink font-semibold">${naira(ui.depositAmount)}</span> to the account below, then confirm.</p>
+    <div class="glass-dark text-paper rounded-3xl p-5 space-y-3 mb-5">
+      ${bankRow('Bank', b.bankName)}
+      ${bankRow('Account number', b.accountNumber, true, true)}
+      ${bankRow('Account name', b.accountName)}
+      <div class="border-t border-white/15 pt-3 flex justify-between">
+        <span class="text-xs text-[#DCE9FF]">Amount</span>
+        <span class="font-mono text-gold font-semibold">${naira(ui.depositAmount)}</span>
+      </div>
+    </div>
+    <div class="flex flex-col items-center glass rounded-3xl p-5 mb-5">
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=170x170&data=${qrData}" width="170" height="170" alt="QR code with account details" class="rounded-xl">
+      <span class="text-[11px] text-muted mt-2">Scan to copy the account details</span>
+    </div>
+    <div class="glass border-gold/40 text-[13px] rounded-xl px-4 py-3 mb-5">
+      Your balance updates once an admin confirms the transfer. This is usually quick, but can take a while during busy periods.
+    </div>
+    <button data-action="confirm-deposit" class="rip w-full bg-gold text-indigo font-bold text-sm rounded-xl py-3.5">I have made this deposit</button>`;
+  }
+  if(ui.depositStep === 'done'){
+    return `
+    <div class="flex flex-col items-center text-center pt-8 pb-6">
+      ${stepper(2, ['Amount','Transfer','Done'])}
+      ${animatedCheck(80)}
+      <h1 class="font-serif text-2xl font-semibold tracking-tight mt-4">Deposit submitted</h1>
+      <p class="text-sm text-muted mt-2 max-w-[280px] leading-relaxed">We've logged your ${naira(ui.depositAmount)} deposit as pending. You'll see it reflected in your balance once it's confirmed.</p>
+      <button data-tab="home" class="rip mt-6 bg-indigo text-paper text-sm font-bold rounded-xl py-3 px-7">Back to home</button>
+    </div>`;
+  }
+  return `
+  <h1 class="font-serif text-2xl font-semibold tracking-tight mb-1">Make a deposit</h1>
+  <p class="text-sm text-muted mb-5 leading-relaxed">Enter how much you'd like to add to your balance.</p>
+  ${stepper(0, ['Amount','Transfer','Done'])}
+  <label class="text-xs text-muted font-medium">Amount</label>
+  <div class="relative mt-1 mb-4">
+    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted font-mono">₦</span>
+    <input id="deposit-amount" type="number" placeholder="0" value="${ui.depositAmount||''}" class="w-full font-mono pl-9 pr-3 py-3.5 border border-line rounded-xl text-lg outline-none">
+  </div>
+  <div class="flex gap-2 mb-6">
+    ${[5000,20000,50000].map(v => `<button data-action="deposit-quick" data-val="${v}" class="rip flex-1 glass rounded-xl py-2.5 text-sm font-mono font-medium">${naira(v)}</button>`).join('')}
+  </div>
+  <button data-action="deposit-continue" class="rip w-full bg-indigo text-paper font-bold text-sm rounded-xl py-3.5">Continue</button>`;
+}
+
+function bankRow(label, value, mono, copyable){
+  return `
+  <div class="flex justify-between items-center">
+    <span class="text-xs text-[#DCE9FF]">${label}</span>
+    <span class="${mono?'font-mono':''} text-sm flex items-center gap-2">
+      ${esc(value||'—')}
+      ${copyable ? `<button data-action="copy-acct" data-val="${esc(value||'')}" class="rip text-[#DCE9FF]">${ICONS.copy}</button>` : ''}
+    </span>
+  </div>`;
+}
+
+function renderWithdraw(user){
+  if(ui.withdrawStep === 'details'){
+    return `
+    <button data-action="withdraw-back" class="rip flex items-center gap-1 text-sm text-muted mb-4 font-medium">${ICONS.chevronLeft} Back</button>
+    ${stepper(1, ['Amount','Details','Done'])}
+    <h1 class="font-serif text-2xl font-semibold tracking-tight mb-1">Where should it go?</h1>
+    <p class="text-sm text-muted mb-5 leading-relaxed">Tell us which account to send <span class="font-mono text-ink font-semibold">${naira(ui.withdrawAmount)}</span> to.</p>
+    <div class="space-y-2.5 mb-5">
+      <input id="wd-bankName" placeholder="Bank name" value="${esc(ui.withdrawBank.bankName)}" class="w-full px-3.5 py-3 border border-line rounded-xl text-sm outline-none">
+      <input id="wd-accountNumber" placeholder="Account number" value="${esc(ui.withdrawBank.accountNumber)}" class="w-full font-mono px-3.5 py-3 border border-line rounded-xl text-sm outline-none">
+      <input id="wd-accountName" placeholder="Account name" value="${esc(ui.withdrawBank.accountName)}" class="w-full px-3.5 py-3 border border-line rounded-xl text-sm outline-none">
+    </div>
+    ${user.pinHash ? `
+    <label class="text-xs text-muted font-medium">Transaction PIN</label>
+    <input id="wd-pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" value="${esc(ui.withdrawPin)}" class="w-full font-mono tracking-[0.5em] px-3.5 py-3 border border-line rounded-xl text-sm outline-none mt-1 mb-4 text-center">
+    ` : ''}
+    ${ui.err ? `<div class="text-rust text-xs mb-3">${esc(ui.err)}</div>` : ''}
+    <div class="glass border-gold/40 text-[13px] rounded-xl px-4 py-3 mb-5">
+      ${naira(ui.withdrawAmount)} will be set aside from your balance while an admin processes the transfer.
+    </div>
+    <button data-action="confirm-withdraw" class="rip w-full bg-gold text-indigo font-bold text-sm rounded-xl py-3.5">I have requested this withdrawal</button>`;
+  }
+  if(ui.withdrawStep === 'done'){
+    return `
+    <div class="flex flex-col items-center text-center pt-8 pb-6">
+      ${stepper(2, ['Amount','Details','Done'])}
+      ${animatedCheck(80)}
+      <h1 class="font-serif text-2xl font-semibold tracking-tight mt-4">Withdrawal requested</h1>
+      <p class="text-sm text-muted mt-2 max-w-[280px] leading-relaxed">${naira(ui.withdrawAmount)} has been set aside and will be sent to your account once approved.</p>
+      <button data-tab="home" class="rip mt-6 bg-indigo text-paper text-sm font-bold rounded-xl py-3 px-7">Back to home</button>
+    </div>`;
+  }
+  return `
+  <h1 class="font-serif text-2xl font-semibold tracking-tight mb-1">Withdraw funds</h1>
+  <p class="text-sm text-muted mb-1">Available balance: <span class="font-mono text-ink font-semibold">${naira(user.balance)}</span></p>
+  <p class="text-sm text-muted mb-5 leading-relaxed">Enter how much you'd like to take out.</p>
+  ${stepper(0, ['Amount','Details','Done'])}
+  <label class="text-xs text-muted font-medium">Amount</label>
+  <div class="relative mt-1 mb-2">
+    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted font-mono">₦</span>
+    <input id="withdraw-amount" type="number" placeholder="0" value="${ui.withdrawAmount||''}" class="w-full font-mono pl-9 pr-3 py-3.5 border border-line rounded-xl text-lg outline-none">
+  </div>
+  ${ui.err ? `<div class="text-rust text-xs mb-3">${esc(ui.err)}</div>` : ''}
+  <button data-action="withdraw-continue" class="rip w-full bg-indigo text-paper font-bold text-sm rounded-xl py-3.5 mt-4">Continue</button>`;
+}
+
+function renderHistory(user){
+  const all = [
+    ...DB.investments.filter(i=>i.userId===user.email).map(i=>({type:'Investment', sub:(DB.plans.find(p=>p.id===i.planId)||{}).name||'Plan', amount:-i.amount, date:i.startDate, status:'approved'})),
+    ...DB.deposits.filter(d=>d.userId===user.email).map(d=>({type:'Deposit', sub:'', amount:d.amount, date:d.date, status:d.status})),
+    ...DB.withdrawals.filter(w=>w.userId===user.email).map(w=>({type:'Withdrawal', sub:'', amount:-w.amount, date:w.date, status:w.status})),
+  ].sort((a,b)=> new Date(b.date)-new Date(a.date));
+
+  const q = ui.historySearch.toLowerCase();
+  const filtered = all.filter(r =>
+    (ui.historyFilter==='all' || r.status===ui.historyFilter) &&
+    (!q || r.type.toLowerCase().includes(q) || (r.sub||'').toLowerCase().includes(q))
+  );
+
+  return `
+  <button data-tab="home" class="rip flex items-center gap-1 text-sm text-muted mb-3 font-medium">${ICONS.chevronLeft} Home</button>
+  <h1 class="font-serif text-2xl font-semibold tracking-tight mb-5">Transaction history</h1>
+  <div class="flex gap-2 mb-4">
+    <input id="history-search" placeholder="Search transactions" value="${esc(ui.historySearch)}" class="flex-1 px-3.5 py-2.5 border border-line rounded-xl text-sm outline-none">
+    <select id="history-filter" class="px-3 py-2.5 border border-line rounded-xl text-sm outline-none bg-white/85">
+      <option value="all" ${ui.historyFilter==='all'?'selected':''}>All</option>
+      <option value="pending" ${ui.historyFilter==='pending'?'selected':''}>Pending</option>
+      <option value="approved" ${ui.historyFilter==='approved'?'selected':''}>Approved</option>
+      <option value="rejected" ${ui.historyFilter==='rejected'?'selected':''}>Rejected</option>
+    </select>
+  </div>
+  <div class="glass rounded-2xl overflow-hidden">
+    ${filtered.length===0 ? emptyRow('No matching transactions.') : filtered.map(r => `
+    <div class="flex justify-between items-center px-4 py-3.5 border-t border-dashed border-line first:border-t-0">
+      <div>
+        <div class="text-sm font-semibold">${r.type}${r.sub?` <span class="text-muted font-normal">· ${esc(r.sub)}</span>`:''}</div>
+        <div class="text-[11px] text-muted mt-0.5">${new Date(r.date).toLocaleString()}</div>
+      </div>
+      <div class="text-right">
+        <div class="font-mono text-sm ${r.amount<0?'text-rust':'text-green'}">${r.amount>0?'+':''}${naira(r.amount)}</div>
+        <div class="mt-1">${badge(r.status)}</div>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+function securityScore(user){
+  let score = 25; // base for having an account
+  if(user.pinHash) score += 50;
+  if((user.pwLength||0) >= 8) score += 15;
+  if(user.referredBy || DB.users.some(u=>u.referredBy===user.email)) score += 10;
+  return Math.min(100, score);
+}
+
+function renderAccount(user){
+  const myBonuses = DB.referralBonuses.filter(r => r.referrerEmail === user.email);
+  const bonusTotal = myBonuses.reduce((s,r)=>s+r.amount,0);
+  const referredCount = DB.users.filter(u => u.referredBy === user.email).length;
+  const score = securityScore(user);
+  const scoreLabel = score>=85 ? 'Excellent' : score>=60 ? 'Good' : 'Needs attention';
+  const scoreColor = score>=85 ? '#10B981' : score>=60 ? '#38BDF8' : '#E11D48';
+  const ua = navigator.userAgent;
+  const browser = /Edg/.test(ua)?'Edge':/Chrome/.test(ua)?'Chrome':/Firefox/.test(ua)?'Firefox':/Safari/.test(ua)?'Safari':'Browser';
+  const os = /Windows/.test(ua)?'Windows':/Mac/.test(ua)?'macOS':/Android/.test(ua)?'Android':/iPhone|iPad/.test(ua)?'iOS':/Linux/.test(ua)?'Linux':'Unknown OS';
+
+  return `
+  <h1 class="font-serif text-2xl font-semibold tracking-tight mb-5">Account</h1>
+  <div class="glass rounded-2xl p-5 mb-5 flex items-center gap-4">
+    <div class="w-14 h-14 rounded-2xl bg-indigo text-white flex items-center justify-center font-serif text-xl font-semibold">${esc(user.name.slice(0,1).toUpperCase())}</div>
+    <div>
+      <div class="font-serif text-lg font-semibold">${esc(user.name)}</div>
+      <div class="text-sm text-muted">${esc(user.email)}</div>
+      ${user.isAdmin ? `<div class="inline-flex items-center gap-1 text-xs text-gold2 mt-1 font-semibold">${ICONS.shield} Admin</div>` : ''}
+    </div>
+  </div>
+
+  <div class="glass-dark text-paper rounded-3xl p-5 mb-5">
+    <div class="text-xs text-[#DCE9FF] mb-1">Your referral code</div>
+    <div class="flex items-center justify-between bg-white/8 border border-white/15 rounded-xl px-3.5 py-3">
+      <span class="font-mono text-gold text-base font-semibold">${esc(user.referralCode)}</span>
+      <button data-action="copy-ref" data-code="${esc(user.referralCode)}" class="rip text-[#DCE9FF] flex items-center gap-1 text-xs">${ICONS.copy} copy</button>
+    </div>
+    <div class="flex gap-5 mt-4 text-sm">
+      <div><div class="font-mono text-lg font-semibold">${referredCount}</div><div class="text-[11px] text-[#DCE9FF]">Referred</div></div>
+      <div><div class="font-mono text-lg font-semibold text-gold">${naira(bonusTotal)}</div><div class="text-[11px] text-[#DCE9FF]">Earned</div></div>
+      <div><div class="font-mono text-lg font-semibold">${DB.settings.referralPercent}%</div><div class="text-[11px] text-[#DCE9FF]">Per deposit</div></div>
+    </div>
+  </div>
+
+  <h2 class="font-serif text-lg font-semibold mb-3">Security</h2>
+  <div class="glass rounded-2xl p-5 mb-4">
+    <div class="flex items-center justify-between mb-3">
+      <div>
+        <div class="text-sm font-semibold">Security score</div>
+        <div class="text-xs text-muted">${scoreLabel}</div>
+      </div>
+      <div class="font-mono text-2xl font-semibold" style="color:${scoreColor}">${score}</div>
+    </div>
+    <div class="roi-track"><div class="roi-fill" style="width:${score}%; background:${scoreColor};"></div></div>
+  </div>
+  <div class="glass rounded-2xl p-5 mb-4 flex items-center justify-between">
+    <div>
+      <div class="text-sm font-semibold">Transaction PIN</div>
+      <div class="text-xs text-muted mt-0.5">${user.pinHash ? 'Required to confirm withdrawals' : 'Not set — withdrawals are unprotected'}</div>
+    </div>
+    <button data-action="open-pin-setup" class="rip text-xs font-semibold text-indigo border border-indigo rounded-lg px-3 py-2">${user.pinHash?'Change':'Set up'}</button>
+  </div>
+  ${ui.pinSetupStep ? renderPinSetup(user) : ''}
+  <div class="glass rounded-2xl p-5 mb-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <div class="text-sm font-semibold">Biometric unlock</div>
+        <div class="text-xs text-muted mt-0.5 max-w-[220px]">Needs a secure backend to verify device biometrics — not wired up in this demo yet.</div>
+      </div>
+      <div class="w-11 h-6 rounded-full bg-line relative opacity-50 cursor-not-allowed"><div class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white"></div></div>
+    </div>
+  </div>
+  <div class="glass rounded-2xl p-5 mb-6">
+    <div class="text-sm font-semibold mb-1">This device</div>
+    <div class="text-xs text-muted">${browser} on ${os} · signed in ${session.loginAt ? new Date(session.loginAt).toLocaleString() : 'now'}</div>
+  </div>
+
+  <h2 class="font-serif text-lg font-semibold mb-3">Preferences</h2>
+  <div class="glass rounded-2xl p-5 mb-5 flex items-center justify-between">
+    <div class="text-sm font-semibold flex items-center gap-2">${lucideIcon(ui.theme==='dark'?'moon':'sun','text-indigo',18)} Dark mode</div>
+    <button data-action="toggle-theme" class="rip w-11 h-6 rounded-full ${ui.theme==='dark'?'bg-indigo':'bg-line'} relative transition-colors">
+      <div class="absolute top-0.5 ${ui.theme==='dark'?'left-5':'left-0.5'} w-5 h-5 rounded-full bg-white transition-all"></div>
+    </button>
+  </div>
+
+  ${user.isAdmin ? `<button data-tab="admin" class="rip w-full flex items-center justify-between glass rounded-2xl px-5 py-4 mb-5">
+    <span class="text-sm font-semibold flex items-center gap-2">${ICONS.shield} Admin panel</span>
+    <span class="text-muted">→</span>
+  </button>` : ''}
+  <button data-action="logout" class="rip w-full flex items-center justify-center gap-2 border border-line rounded-xl py-3.5 text-sm font-semibold text-rust">${ICONS.logout} Log out</button>`;
+}
+
+function renderPinSetup(user){
+  return `
+  <div class="glass rounded-2xl p-5 mb-4">
+    <div class="text-sm font-semibold mb-3">${user.pinHash ? 'Change your PIN' : 'Create a 4-digit PIN'}</div>
+    <input id="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" value="${esc(ui.pinDraft)}" class="w-full font-mono tracking-[0.6em] text-center px-3.5 py-3 border border-line rounded-xl text-lg outline-none mb-3">
+    <div class="flex gap-2">
+      <button data-action="save-pin" class="rip flex-1 bg-indigo text-paper text-sm font-bold rounded-xl py-2.5">Save PIN</button>
+      ${user.pinHash ? `<button data-action="remove-pin" class="rip flex-1 border border-rust text-rust text-sm font-semibold rounded-xl py-2.5">Remove</button>` : ''}
+      <button data-action="cancel-pin" class="rip px-4 border border-line text-muted text-sm rounded-xl py-2.5">Cancel</button>
+    </div>
+  </div>`;
+}
+
+function adminTabBtn(key, label){
+  return `<button data-admin-section="${key}" class="rip px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap ${ui.adminSection===key?'bg-indigo text-paper':'glass text-ink'}">${label}</button>`;
+}
+
+function renderAdmin(){
+  const totalAUM = DB.investments.reduce((s,i)=>s+i.amount,0);
+  const pendingDeps = DB.deposits.filter(d=>d.status==='pending');
+  const pendingWds = DB.withdrawals.filter(w=>w.status==='pending');
+  let body = '';
+  if(ui.adminSection === 'deposits') body = renderAdminDeposits();
+  else if(ui.adminSection === 'withdrawals') body = renderAdminWithdrawals();
+  else if(ui.adminSection === 'plans') body = renderAdminPlans();
+  else if(ui.adminSection === 'analytics') body = renderAdminAnalytics();
+  else if(ui.adminSection === 'settings') body = renderAdminSettings();
+  else body = renderAdminOverview(totalAUM, pendingDeps.length, pendingWds.length);
+
+  return `
+  <button data-tab="account" class="rip flex items-center gap-1 text-sm text-muted mb-3 font-medium">${ICONS.chevronLeft} Account</button>
+  <h1 class="font-serif text-2xl font-semibold tracking-tight mb-4">Admin</h1>
+  <div class="flex gap-2 overflow-x-auto mb-5 pb-1">
+    ${adminTabBtn('overview','Overview')}
+    ${adminTabBtn('analytics','Analytics')}
+    ${adminTabBtn('deposits',`Deposits${pendingDeps.length?` (${pendingDeps.length})`:''}`)}
+    ${adminTabBtn('withdrawals',`Withdrawals${pendingWds.length?` (${pendingWds.length})`:''}`)}
+    ${adminTabBtn('plans','Plans')}
+    ${adminTabBtn('settings','Settings')}
+  </div>
+  ${body}`;
+}
+
+function renderAdminOverview(totalAUM, nDep, nWd){
+  return `
+  <div class="grid grid-cols-2 gap-3 mb-6">
+    <div class="glass rounded-2xl p-4"><div class="text-xs text-muted">Members</div><div class="font-mono text-2xl mt-1 font-semibold">${DB.users.length}</div></div>
+    <div class="glass rounded-2xl p-4"><div class="text-xs text-muted">Under management</div><div class="font-mono text-2xl mt-1 font-semibold text-green">${naira(totalAUM)}</div></div>
+    <div class="glass rounded-2xl p-4"><div class="text-xs text-muted">Pending deposits</div><div class="font-mono text-2xl mt-1 font-semibold ${nDep?'text-gold2':''}">${nDep}</div></div>
+    <div class="glass rounded-2xl p-4"><div class="text-xs text-muted">Pending withdrawals</div><div class="font-mono text-2xl mt-1 font-semibold ${nWd?'text-rust':''}">${nWd}</div></div>
+  </div>
+  <h2 class="font-serif text-lg font-semibold mb-3">Members</h2>
+  <div class="glass rounded-2xl overflow-hidden">
+    ${DB.users.length===0 ? emptyRow('No members yet.') : DB.users.map(u => `
+    <div class="flex justify-between items-center px-4 py-3.5 border-t border-dashed border-line first:border-t-0">
+      <div><div class="text-sm font-semibold">${esc(u.name)}</div><div class="text-[11px] text-muted mt-0.5">${esc(u.email)}</div></div>
+      <div class="text-right">
+        <div class="font-mono text-sm">${naira(u.balance)}</div>
+        <div class="text-[11px] ${u.isAdmin?'text-gold2 font-medium':'text-muted'}">${u.isAdmin?'Admin':'Member'}</div>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+function renderAdminAnalytics(){
+  setTimeout(drawAdminCharts, 0);
+  return `
+  <h2 class="font-serif text-lg font-semibold mb-3">Revenue overview</h2>
+  <div class="glass rounded-2xl p-4 mb-6"><canvas id="chart-revenue" height="160"></canvas></div>
+  <h2 class="font-serif text-lg font-semibold mb-3">User growth</h2>
+  <div class="glass rounded-2xl p-4 mb-2"><canvas id="chart-growth" height="160"></canvas></div>`;
+}
+
+function monthKey(d){ const dt = new Date(d); return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0'); }
+function drawAdminCharts(){
+  if(!window.Chart) return;
+  const revCanvas = document.getElementById('chart-revenue');
+  const growCanvas = document.getElementById('chart-growth');
+  if(!revCanvas || !growCanvas) return;
+
+  const revByMonth = {};
+  DB.deposits.filter(d=>d.status==='approved').forEach(d => {
+    const k = monthKey(d.date); revByMonth[k] = (revByMonth[k]||0) + d.amount;
+  });
+  const revKeys = Object.keys(revByMonth).sort();
+  const gridColor = ui.theme==='dark' ? 'rgba(148,163,184,.15)' : 'rgba(100,116,139,.12)';
+  const textColor = ui.theme==='dark' ? '#94A3B8' : '#64748B';
+
+  if(charts.revenue) charts.revenue.destroy();
+  charts.revenue = new Chart(revCanvas, {
+    type:'bar',
+    data:{ labels: revKeys.length?revKeys:['No data'], datasets:[{ data: revKeys.length?revKeys.map(k=>revByMonth[k]):[0], backgroundColor:'#2563EB', borderRadius:8, maxBarThickness:28 }] },
+    options:{ plugins:{legend:{display:false}}, scales:{ x:{grid:{display:false}, ticks:{color:textColor}}, y:{grid:{color:gridColor}, ticks:{color:textColor}} } }
+  });
+
+  const usersByMonth = {};
+  DB.users.slice().sort((a,b)=>new Date(a.joined)-new Date(b.joined)).forEach(u => {
+    const k = monthKey(u.joined); usersByMonth[k] = (usersByMonth[k]||0) + 1;
+  });
+  const userKeys = Object.keys(usersByMonth).sort();
+  let running = 0;
+  const cumulative = userKeys.map(k => running += usersByMonth[k]);
+
+  if(charts.growth) charts.growth.destroy();
+  charts.growth = new Chart(growCanvas, {
+    type:'line',
+    data:{ labels: userKeys.length?userKeys:['No data'], datasets:[{ data: userKeys.length?cumulative:[0], borderColor:'#38BDF8', backgroundColor:'rgba(56,189,248,.15)', fill:true, tension:.35, pointRadius:3 }] },
+    options:{ plugins:{legend:{display:false}}, scales:{ x:{grid:{display:false}, ticks:{color:textColor}}, y:{grid:{color:gridColor}, ticks:{color:textColor}} } }
+  });
+}
+
+function transactionFilterBar(){
+  return `
+  <div class="flex gap-2 mb-4">
+    <input id="admin-search" placeholder="Search by name or email" value="${esc(ui.adminSearch)}" class="flex-1 px-3.5 py-2.5 border border-line rounded-xl text-sm outline-none">
+    <select id="admin-filter" class="px-3 py-2.5 border border-line rounded-xl text-sm outline-none bg-white/85">
+      <option value="all" ${ui.adminFilter==='all'?'selected':''}>All</option>
+      <option value="pending" ${ui.adminFilter==='pending'?'selected':''}>Pending</option>
+      <option value="approved" ${ui.adminFilter==='approved'?'selected':''}>Approved</option>
+      <option value="rejected" ${ui.adminFilter==='rejected'?'selected':''}>Rejected</option>
+    </select>
+  </div>`;
+}
+function matchesAdminFilter(u, status){
+  const q = ui.adminSearch.toLowerCase();
+  const matchesQ = !q || (u && (u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)));
+  const matchesStatus = ui.adminFilter==='all' || ui.adminFilter===status;
+  return matchesQ && matchesStatus;
+}
+
+function renderAdminDeposits(){
+  const list = DB.deposits.slice().reverse().filter(d => matchesAdminFilter(findUser(d.userId), d.status));
+  return `
+  ${transactionFilterBar()}
+  <div class="glass rounded-2xl overflow-hidden">
+    ${list.length===0 ? emptyRow('No matching deposits.') : list.map(d => {
+      const u = findUser(d.userId);
+      return `
+      <div class="flex justify-between items-center px-4 py-3.5 border-t border-dashed border-line first:border-t-0">
+        <div>
+          <div class="text-sm font-semibold">${esc(u?u.name:d.userId)}</div>
+          <div class="text-[11px] text-muted mt-0.5">${new Date(d.date).toLocaleString()}</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="font-mono text-sm">${naira(d.amount)}</div>
+          ${d.status==='pending' ? `
+            <button data-action="approve-dep" data-id="${d.id}" class="rip text-xs bg-green text-white rounded-lg px-2.5 py-1.5 font-semibold">Approve</button>
+            <button data-action="reject-dep" data-id="${d.id}" class="rip text-xs border border-line rounded-lg px-2.5 py-1.5 font-semibold">Reject</button>`
+          : badge(d.status)}
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function renderAdminWithdrawals(){
+  const list = DB.withdrawals.slice().reverse().filter(w => matchesAdminFilter(findUser(w.userId), w.status));
+  return `
+  ${transactionFilterBar()}
+  <div class="glass rounded-2xl overflow-hidden">
+    ${list.length===0 ? emptyRow('No matching withdrawal requests.') : list.map(w => {
+      const u = findUser(w.userId);
+      return `
+      <div class="px-4 py-3.5 border-t border-dashed border-line first:border-t-0">
+        <div class="flex justify-between items-center mb-1.5">
+          <div>
+            <div class="text-sm font-semibold">${esc(u?u.name:w.userId)}</div>
+            <div class="text-[11px] text-muted mt-0.5">${new Date(w.date).toLocaleString()}</div>
+          </div>
+          <div class="font-mono text-sm">${naira(w.amount)}</div>
+        </div>
+        <div class="text-[11px] text-muted mb-2">${esc(w.bank.bankName)} · ${esc(w.bank.accountNumber)} · ${esc(w.bank.accountName)}</div>
+        ${w.status==='pending' ? `
+          <div class="flex gap-2">
+            <button data-action="approve-wd" data-id="${w.id}" class="rip text-xs bg-green text-white rounded-lg px-2.5 py-1.5 font-semibold">Mark paid</button>
+            <button data-action="reject-wd" data-id="${w.id}" class="rip text-xs border border-line rounded-lg px-2.5 py-1.5 font-semibold">Reject &amp; refund</button>
+          </div>`
+        : badge(w.status)}
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function renderAdminPlans(){
+  const p = ui.newPlan;
+  return `
+  <h2 class="font-serif text-lg font-semibold mb-3">Create a plan</h2>
+  <div class="glass rounded-2xl p-5 mb-6 space-y-2.5">
+    <div class="grid grid-cols-2 gap-2.5">
+      <input id="np-name" placeholder="Plan name" value="${esc(p.name)}" class="px-3.5 py-2.5 border border-line rounded-xl text-sm outline-none">
+      <input id="np-icon" placeholder="Emoji" value="${esc(p.icon)}" class="px-3.5 py-2.5 border border-line rounded-xl text-sm outline-none text-center">
+    </div>
+    <div class="grid grid-cols-3 gap-2.5">
+      <input id="np-percent" type="number" placeholder="% return" value="${p.percent}" class="px-3.5 py-2.5 border border-line rounded-xl text-sm outline-none font-mono">
+      <input id="np-days" type="number" placeholder="Days" value="${p.days}" class="px-3.5 py-2.5 border border-line rounded-xl text-sm outline-none font-mono">
+      <input id="np-min" type="number" placeholder="Min ₦" value="${p.min}" class="px-3.5 py-2.5 border border-line rounded-xl text-sm outline-none font-mono">
+    </div>
+    <div class="flex items-center gap-2.5">
+      <label class="text-xs text-muted">Tint</label>
+      <input id="np-tint" type="color" value="${p.tint}" class="w-9 h-9 border border-line rounded-lg p-0.5">
+    </div>
+    <button data-action="create-plan" class="rip w-full bg-indigo text-paper font-bold text-sm rounded-xl py-2.5">Add plan</button>
+  </div>
+  <h2 class="font-serif text-lg font-semibold mb-3">Live plans</h2>
+  <div class="space-y-2.5">
+    ${DB.plans.map(p => `
+    <div class="glass rounded-2xl p-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg" style="background:${p.tint}22;">${p.icon}</div>
+        <div>
+          <div class="text-sm font-semibold">${esc(p.name)}</div>
+          <div class="text-xs text-muted">${p.percent}% · ${p.days}d · min ${naira(p.min)}</div>
+        </div>
+      </div>
+      <button data-action="delete-plan" data-id="${p.id}" class="rip text-xs text-rust border border-line rounded-lg px-2.5 py-1.5 font-semibold">Remove</button>
+    </div>`).join('')}
+  </div>`;
+}
+
+function renderAdminSettings(){
+  const s = DB.settings;
+  return `
+  <h2 class="font-serif text-lg font-semibold mb-3">Referral bonus</h2>
+  <div class="glass rounded-2xl p-5 mb-6">
+    <label class="text-xs text-muted font-medium">Percent of each approved deposit paid to the referrer</label>
+    <div class="relative mt-1.5">
+      <input id="settings-referral" type="number" value="${s.referralPercent}" class="w-full font-mono px-3.5 py-3 border border-line rounded-xl text-sm outline-none pr-8">
+      <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted">%</span>
+    </div>
+  </div>
+  <h2 class="font-serif text-lg font-semibold mb-3">Deposit bank account</h2>
+  <p class="text-sm text-muted mb-3 leading-relaxed">Shown to members when they make a deposit.</p>
+  <div class="glass rounded-2xl p-5 space-y-2.5 mb-6">
+    <input id="settings-bankName" placeholder="Bank name" value="${esc(s.bank.bankName)}" class="w-full px-3.5 py-3 border border-line rounded-xl text-sm outline-none">
+    <input id="settings-accountNumber" placeholder="Account number" value="${esc(s.bank.accountNumber)}" class="w-full font-mono px-3.5 py-3 border border-line rounded-xl text-sm outline-none">
+    <input id="settings-accountName" placeholder="Account name" value="${esc(s.bank.accountName)}" class="w-full px-3.5 py-3 border border-line rounded-xl text-sm outline-none">
+  </div>
+  <button data-action="save-settings" class="rip w-full bg-indigo text-paper font-bold text-sm rounded-xl py-3.5">Save settings</button>`;
+}
+
+function bindEvents(){
+  const authForm = $('#auth-form');
+  if(authForm) authForm.addEventListener('submit', e => { e.preventDefault(); handleAuth(e.target); });
+  document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { ui.mode = b.dataset.mode; ui.err=''; render(); }));
+
+  document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
+    ui.tab = b.dataset.tab; ui.err='';
+    if(ui.tab === 'deposit'){ ui.depositStep='amount'; }
+    if(ui.tab === 'withdraw'){ ui.withdrawStep='amount'; ui.withdrawPin=''; }
+    render();
+  }));
+
+  const logoutBtn = document.querySelector('[data-action="logout"]');
+  if(logoutBtn) logoutBtn.addEventListener('click', logout);
+  document.querySelectorAll('[data-action="toggle-theme"]').forEach(b => b.addEventListener('click', toggleTheme));
+  const toggleBalBtn = document.querySelector('[data-action="toggle-balance"]');
+  if(toggleBalBtn) toggleBalBtn.addEventListener('click', () => {
+    ui.balanceHidden = !ui.balanceHidden;
+    localStorage.setItem('en_balance_hidden', ui.balanceHidden ? '1':'0');
+    render();
+  });
+
+  // invest modal
+  document.querySelectorAll('[data-action="open-invest"]').forEach(b => b.addEventListener('click', () => { ui.activePlan = b.dataset.plan; ui.err=''; render(); }));
+  const overlay = document.querySelector('[data-action="overlay"]');
+  if(overlay) overlay.addEventListener('click', () => { ui.activePlan = null; render(); });
+  const modalStop = document.querySelector('[data-stop]');
+  if(modalStop) modalStop.addEventListener('click', e => e.stopPropagation());
+  const closeBtn = document.querySelector('[data-action="close-modal"]');
+  if(closeBtn) closeBtn.addEventListener('click', () => { ui.activePlan = null; render(); });
+  const confirmInvestBtn = document.querySelector('[data-action="confirm-invest"]');
+  if(confirmInvestBtn) confirmInvestBtn.addEventListener('click', () => handleInvest(confirmInvestBtn.dataset.plan, $('#invest-amount').value));
+  const amtInput = $('#invest-amount');
+  if(amtInput) amtInput.addEventListener('input', () => {
+    const plan = DB.plans.find(p => p.id === ui.activePlan);
+    $('#payout-amt').textContent = naira(Math.round((Number(amtInput.value)||0) * (1 + plan.percent/100)));
+  });
+
+  // deposit flow
+  const depAmtInput = $('#deposit-amount');
+  if(depAmtInput) depAmtInput.addEventListener('input', () => { ui.depositAmount = depAmtInput.value; });
+  document.querySelectorAll('[data-action="deposit-quick"]').forEach(b => b.addEventListener('click', () => { ui.depositAmount = b.dataset.val; render(); }));
+  const depContinue = document.querySelector('[data-action="deposit-continue"]');
+  if(depContinue) depContinue.addEventListener('click', () => {
+    const v = Number($('#deposit-amount').value);
+    if(!v || v<=0) return;
+    ui.depositAmount = v; ui.depositStep = 'details'; render();
+  });
+  const depBack = document.querySelector('[data-action="deposit-back"]');
+  if(depBack) depBack.addEventListener('click', () => { ui.depositStep = 'amount'; render(); });
+  const depConfirm = document.querySelector('[data-action="confirm-deposit"]');
+  if(depConfirm) depConfirm.addEventListener('click', requestDeposit);
+  const copyAcct = document.querySelector('[data-action="copy-acct"]');
+  if(copyAcct) copyAcct.addEventListener('click', () => {
+    navigator.clipboard?.writeText(copyAcct.dataset.val);
+    showToast('Account number copied', 'success');
+  });
+
+  // withdraw flow
+  const wdAmtInput = $('#withdraw-amount');
+  if(wdAmtInput) wdAmtInput.addEventListener('input', () => { ui.withdrawAmount = wdAmtInput.value; });
+  const wdContinue = document.querySelector('[data-action="withdraw-continue"]');
+  if(wdContinue) wdContinue.addEventListener('click', () => {
+    const user = findUser(session.email);
+    const v = Number($('#withdraw-amount').value);
+    ui.err = '';
+    if(!v || v<=0) return;
+    if(v > user.balance){ ui.err = 'That is more than your available balance.'; render(); return; }
+    ui.withdrawAmount = v; ui.withdrawStep = 'details'; render();
+  });
+  const wdBack = document.querySelector('[data-action="withdraw-back"]');
+  if(wdBack) wdBack.addEventListener('click', () => { ui.withdrawStep = 'amount'; ui.err=''; render(); });
+  ['bankName','accountNumber','accountName'].forEach(f => {
+    const el = document.getElementById('wd-'+f);
+    if(el) el.addEventListener('input', () => { ui.withdrawBank[f] = el.value; });
+  });
+  const wdPinInput = document.getElementById('wd-pin');
+  if(wdPinInput) wdPinInput.addEventListener('input', () => { ui.withdrawPin = wdPinInput.value; });
+  const wdConfirm = document.querySelector('[data-action="confirm-withdraw"]');
+  if(wdConfirm) wdConfirm.addEventListener('click', () => {
+    ui.err = '';
+    const user = findUser(session.email);
+    if(!ui.withdrawBank.bankName || !ui.withdrawBank.accountNumber || !ui.withdrawBank.accountName){
+      ui.err = 'Fill in all three fields.'; render(); return;
+    }
+    if(user.pinHash && simpleHash(ui.withdrawPin) !== user.pinHash){
+      ui.err = 'Incorrect PIN.'; render(); return;
+    }
+    requestWithdrawal();
+  });
+
+  // history
+  const histSearch = document.getElementById('history-search');
+  if(histSearch) histSearch.addEventListener('input', () => { ui.historySearch = histSearch.value; render(); });
+  const histFilter = document.getElementById('history-filter');
+  if(histFilter) histFilter.addEventListener('change', () => { ui.historyFilter = histFilter.value; render(); });
+
+  // account
+  const copyBtn = document.querySelector('[data-action="copy-ref"]');
+  if(copyBtn) copyBtn.addEventListener('click', () => {
+    navigator.clipboard?.writeText(copyBtn.dataset.code);
+    showToast('Referral code copied', 'success');
+  });
+  const openPinBtn = document.querySelector('[data-action="open-pin-setup"]');
+  if(openPinBtn) openPinBtn.addEventListener('click', () => { ui.pinSetupStep = true; ui.pinDraft=''; render(); });
+  const cancelPinBtn = document.querySelector('[data-action="cancel-pin"]');
+  if(cancelPinBtn) cancelPinBtn.addEventListener('click', () => { ui.pinSetupStep = null; render(); });
+  const pinInputEl = document.getElementById('pin-input');
+  if(pinInputEl) pinInputEl.addEventListener('input', () => { ui.pinDraft = pinInputEl.value; });
+  const savePinBtn = document.querySelector('[data-action="save-pin"]');
+  if(savePinBtn) savePinBtn.addEventListener('click', () => {
+    if(!/^\d{4}$/.test(ui.pinDraft)){ showToast('PIN must be 4 digits', 'error'); return; }
+    ui.pinSetupStep = null;
+    saveUserPin(simpleHash(ui.pinDraft));
+  });
+  const removePinBtn = document.querySelector('[data-action="remove-pin"]');
+  if(removePinBtn) removePinBtn.addEventListener('click', () => { ui.pinSetupStep = null; saveUserPin(null); });
+
+  // admin nav
+  document.querySelectorAll('[data-admin-section]').forEach(b => b.addEventListener('click', () => { ui.adminSection = b.dataset.adminSection; ui.adminSearch=''; ui.adminFilter='all'; render(); }));
+  const adminSearchEl = document.getElementById('admin-search');
+  if(adminSearchEl) adminSearchEl.addEventListener('input', () => { ui.adminSearch = adminSearchEl.value; render(); });
+  const adminFilterEl = document.getElementById('admin-filter');
+  if(adminFilterEl) adminFilterEl.addEventListener('change', () => { ui.adminFilter = adminFilterEl.value; render(); });
+
+  // admin deposits/withdrawals
+  document.querySelectorAll('[data-action="approve-dep"]').forEach(b => b.addEventListener('click', () => adminApproveDeposit(b.dataset.id)));
+  document.querySelectorAll('[data-action="reject-dep"]').forEach(b => b.addEventListener('click', () => adminRejectDeposit(b.dataset.id)));
+  document.querySelectorAll('[data-action="approve-wd"]').forEach(b => b.addEventListener('click', () => adminApproveWithdrawal(b.dataset.id)));
+  document.querySelectorAll('[data-action="reject-wd"]').forEach(b => b.addEventListener('click', () => adminRejectWithdrawal(b.dataset.id)));
+
+  // admin plans
+  ['name','icon','percent','days','min','tint'].forEach(f => {
+    const el = document.getElementById('np-'+f);
+    if(el) el.addEventListener('input', () => { ui.newPlan[f] = el.value; });
+  });
+  const createPlanBtn = document.querySelector('[data-action="create-plan"]');
+  if(createPlanBtn) createPlanBtn.addEventListener('click', adminCreatePlan);
+  document.querySelectorAll('[data-action="delete-plan"]').forEach(b => b.addEventListener('click', () => adminDeletePlan(b.dataset.id)));
+
+  // admin settings
+  const saveSettingsBtn = document.querySelector('[data-action="save-settings"]');
+  if(saveSettingsBtn) saveSettingsBtn.addEventListener('click', () => {
+    adminSaveSettings(
+      $('#settings-referral').value,
+      $('#settings-bankName').value,
+      $('#settings-accountNumber').value,
+      $('#settings-accountName').value,
+    );
+  });
+}
+
+(async function init(){
+  render();
+  try{ await loadData(); } catch(e){ console.error('Could not reach backend', e); seedDefaults(); }
+  ui.loading = false;
+  render();
+})();
+</script>
+</body>
+</html>
